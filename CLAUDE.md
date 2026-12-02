@@ -756,3 +756,11 @@ template` savait appliquer une semaine type que rien ne savait créer. La fermet
     reproduit l'échec exact du projet (« attendu 1, obtenu 0 ») quand on retire les corrections.
     Même leçon que `storage.protect_delete` et que les droits par défaut sur les tables : un banc
     d'essai plus clément que la réalité ne prouve rien.
+  - **Un test pose son état, il ne le suppose pas.** Les assertions du réglage affirmaient la
+    position fermée « par défaut » ; elles ont échoué le jour où la direction a ouvert
+    `allow_simple_pins` en production, sans que rien ne soit cassé. Elles posent désormais la
+    position qu'elles éprouvent, et le `rollback` rend au projet sa vraie valeur. Le banc d'essai
+    prend la position **ouverte** dans ses données, pour qu'un test qui suppose se voie hors ligne
+    — il a d'ailleurs trouvé ainsi un second test atteint du même défaut
+    (« La direction ne peut pas imposer un code trivial »), que le projet réel n'aurait révélé
+    qu'au tour suivant.

@@ -74,6 +74,13 @@ select ok(not public.is_acceptable_pin('73a2'), 'Un code non numérique est refu
 -- `is_acceptable_pin` ne bouge pas — c'est elle que la liste du navigateur
 -- recopie, et les deux doivent rester d'accord.
 
+-- On **pose** la position fermée au lieu de la supposer. Ce test affirmait que
+-- `2222` était refusé « par défaut » — et il a échoué le jour où la direction a
+-- ouvert le réglage en production, sans que rien ne soit cassé. Même erreur que
+-- celles corrigées juste avant dans 0004 et 0006 : un test ne lit pas l'état du
+-- projet, il pose le sien. Le `rollback` final rend au projet sa vraie valeur.
+update public.settings set value = 'false'::jsonb where key = 'allow_simple_pins';
+
 select ok(not public.is_allowed_pin('2222'),
   'Réglage fermé : une suite triviale est refusée, comme avant');
 select ok(public.is_allowed_pin('7392'),
@@ -97,8 +104,6 @@ select ok(not public.is_allowed_pin('73a2'),
 -- Et le prédicat strict, lui, n'a pas changé d'avis.
 select ok(not public.is_acceptable_pin('2222'),
   'is_acceptable_pin reste stricte quel que soit le réglage');
-
-update public.settings set value = 'false'::jsonb where key = 'allow_simple_pins';
 
 -- --------------------------------------------------- écran d'avant-connexion --
 set local role anon;
@@ -222,6 +227,10 @@ select is(
 );
 
 -- --------------------------------------------------------- réinitialisation --
+-- Ce refus dépend lui aussi du réglage : on le pose fermé, comme plus haut,
+-- plutôt que d'espérer qu'il le soit. Le projet réel l'a ouvert.
+update public.settings set value = 'false'::jsonb where key = 'allow_simple_pins';
+
 set local role authenticated;
 set local request.jwt.claims = '{"sub":"cccccccc-0000-4000-8000-000000000003","role":"authenticated"}';
 

@@ -79,3 +79,9 @@ select e.id, e.boutique_id, 'clock_in', public.reunion_today() - 150,
   from public.employees e
   cross join generate_series(1, 2) g
  where e.display_name in ('Laurine', 'Lena');
+
+-- La direction a ouvert « Codes PIN simples » en production. Un test qui affirme
+-- la position fermée « par défaut » échoue alors, sans que rien ne soit cassé —
+-- c'est arrivé. Le banc d'essai prend donc la position ouverte, pour qu'un test
+-- qui suppose au lieu de poser se voie ici plutôt que sur le projet réel.
+update public.settings set value = 'true'::jsonb where key = 'allow_simple_pins';
