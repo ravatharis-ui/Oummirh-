@@ -764,3 +764,21 @@ template` savait appliquer une semaine type que rien ne savait créer. La fermet
     — il a d'ailleurs trouvé ainsi un second test atteint du même défaut
     (« La direction ne peut pas imposer un code trivial »), que le projet réel n'aurait révélé
     qu'au tour suivant.
+
+- **« Lancer maintenant » sur chaque tâche** (les tâches planifiées ne s'exécutaient plus sur le
+  projet réel, et le diagnostic depuis le tableau de bord de l'hébergeur tournait en rond) :
+  - **Le bouton exécute exactement le code de la tâche de nuit.** Le travail est sorti du corps des
+    routes cron vers `core/jobs/tasks.ts` ; la route et le bouton appellent la même fonction. Un
+    bouton de secours qui éprouverait autre chose que ce qui tourne la nuit ne prouverait rien.
+  - **Il sert d'abord à savoir.** Les tâches planifiées passent par un secret partagé avec
+    l'hébergeur ; ce chemin-ci n'en a pas besoin. Réussite ici et échec en automatique = le
+    problème est l'autorisation. Échec des deux côtés = il est ailleurs, et le message le dit.
+  - **Le message d'erreur s'affiche en entier**, tel que la base ou le stockage l'a formulé. Pour
+    un gérant qui n'a pas accès aux journaux, une erreur technique lisible vaut mieux qu'un
+    « échec » muet : elle se recopie et elle se cherche.
+  - **Le distributeur d'événements reste dans `app/`** : il a besoin du registre des modules, que
+    `core/` ne sait pas construire et n'a pas à connaître. L'action est donc définie dans `app/` et
+    passée à la carte en propriété — même raison qu'au bouton « Traiter la file » de la Phase 3,
+    et ESLint le vérifie.
+  - **Le bouton est volontairement discret.** C'est un filet, pas le mécanisme : ce qui doit
+    tourner tout seul doit tourner tout seul, et l'écran ne doit pas suggérer le contraire.

@@ -1,6 +1,4 @@
-import { createAdminSupabaseClient } from "@/core/db/admin";
-import { scheduledRoute } from "@/core/jobs";
-import { addDays, todayInReunion } from "@/core/time";
+import { scheduledRoute, runDailyHours } from "@/core/jobs";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -19,21 +17,7 @@ export const maxDuration = 60;
  */
 const handle = scheduledRoute({
   job: "heures.daily",
-  run: async () => {
-    const admin = createAdminSupabaseClient();
-    const today = todayInReunion();
-    const days = [today, addDays(today, -1)];
-
-    let computed = 0;
-
-    for (const day of days) {
-      const { data, error } = await admin.rpc("compute_daily_hours", { p_date: day });
-      if (error) throw new Error(error.message);
-      computed += data ?? 0;
-    }
-
-    return { days, computed };
-  },
+  run: runDailyHours,
 });
 
 export const GET = handle;

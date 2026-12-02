@@ -1,11 +1,8 @@
-import { createAdminSupabaseClient } from "@/core/db/admin";
-import { scheduledRoute } from "@/core/jobs";
+import { scheduledRoute, runSelfiePurge } from "@/core/jobs";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 export const maxDuration = 60;
-
-const BATCH = 200;
 
 /**
  * Selfie retention.
@@ -20,25 +17,7 @@ const BATCH = 200;
  */
 const handle = scheduledRoute({
   job: "selfies.purge",
-  run: async () => {
-    const admin = createAdminSupabaseClient();
-
-    const { data: rows, error } = await admin.rpc("selfies_to_purge", { p_limit: BATCH });
-    if (error) throw new Error(error.message);
-
-    const paths = (rows ?? []).map((row) => row.photo_path).filter(Boolean);
-    if (paths.length === 0) return { purged: 0 };
-
-    const { error: storageError } = await admin.storage.from("selfies").remove(paths);
-    if (storageError) throw new Error(storageError.message);
-
-    const { data: purged, error: markError } = await admin.rpc("mark_selfies_purged", {
-      p_paths: paths,
-    });
-    if (markError) throw new Error(markError.message);
-
-    return { purged: purged ?? 0 };
-  },
+  run: runSelfiePurge,
 });
 
 export const GET = handle;

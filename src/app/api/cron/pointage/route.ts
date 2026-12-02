@@ -1,5 +1,4 @@
-import { createAdminSupabaseClient } from "@/core/db/admin";
-import { scheduledRoute } from "@/core/jobs";
+import { scheduledRoute, runPointageChecks } from "@/core/jobs";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -14,13 +13,7 @@ export const dynamic = "force-dynamic";
  */
 const handle = scheduledRoute({
   job: "pointage.checks",
-  run: async () => {
-    const admin = createAdminSupabaseClient();
-    const { data, error } = await admin.rpc("pointage_run_checks");
-    if (error) throw new Error(error.message);
-
-    return { result: data };
-  },
+  run: runPointageChecks,
 });
 
 export const GET = handle;

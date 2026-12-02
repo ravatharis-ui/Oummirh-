@@ -9,6 +9,7 @@ import {
 } from "@/core/jobs";
 import { Badge } from "@/core/ui/badge";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/core/ui/card";
+import { JobRunButton, type JobRunOutcome } from "@/core/ui/jobs/job-run-button";
 
 /**
  * Le tableau de bord de ce qui tourne tout seul.
@@ -38,7 +39,16 @@ function StatusIcon({ status }: { status: JobStatus }) {
   return <AlertTriangle className="text-destructive size-5" aria-hidden />;
 }
 
-export async function JobHealthCard() {
+export async function JobHealthCard({
+  onRun,
+}: {
+  /**
+   * Lance une tâche depuis la session de la direction. Passée en propriété
+   * parce que le distributeur a besoin du registre des modules, que seule la
+   * couche application sait construire : `core/` ne remonte jamais vers `app/`.
+   */
+  onRun?: (key: string) => Promise<JobRunOutcome>;
+}) {
   const health = await getJobHealth();
   const trouble = hasJobTrouble(health);
 
@@ -57,7 +67,7 @@ export async function JobHealthCard() {
       <CardContent className="flex flex-col gap-3">
         <ul className="flex flex-col gap-3">
           {health.map((item) => (
-            <JobLine key={item.definition.key} item={item} />
+            <JobLine key={item.definition.key} item={item} onRun={onRun} />
           ))}
         </ul>
       </CardContent>
@@ -65,7 +75,13 @@ export async function JobHealthCard() {
   );
 }
 
-function JobLine({ item }: { item: JobHealth }) {
+function JobLine({
+  item,
+  onRun,
+}: {
+  item: JobHealth;
+  onRun?: (key: string) => Promise<JobRunOutcome>;
+}) {
   const tone = TONE[item.status];
   const worrying = item.status === "late" || item.status === "failing";
 
@@ -93,6 +109,8 @@ function JobLine({ item }: { item: JobHealth }) {
           ) : null}
         </p>
       ) : null}
+
+      {onRun ? <JobRunButton jobKey={item.definition.key} onRun={onRun} /> : null}
 
       {item.status === "never" ? (
         <p className="text-muted-foreground pl-7 text-sm">
