@@ -1,5 +1,7 @@
 "use server";
 
+import { revalidatePath } from "next/cache";
+
 import { requireAdmin } from "@/core/auth";
 import { dispatchPendingEvents } from "@/core/events";
 import {
@@ -48,11 +50,13 @@ export async function runJobNow(key: string): Promise<RunResult> {
     const summary = await execute(key);
     await recordJobRun(key, true, summary);
     await checkJobsAndAlert();
+    revalidatePath("/admin");
 
     return { ok: true, message: `${definition.label} : ${describe(summary)}` };
   } catch (cause) {
     const message = cause instanceof Error ? cause.message : String(cause);
     await recordJobRun(key, false, {}, message);
+    revalidatePath("/admin");
 
     return { ok: false, message };
   }
