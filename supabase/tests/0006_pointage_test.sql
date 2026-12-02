@@ -384,8 +384,14 @@ update public.time_clocks
  where employee_id = 'dddddddd-0000-4000-8000-000000000201'
    and event_type = 'break_start';
 
+-- On ne compte que le selfie de la fixture : le projet réel en a d'autres au-delà
+-- de la rétention — c'est normal, c'est même le travail de la purge — et les
+-- compter tous faisait échouer l'assertion sans que rien ne soit cassé. La
+-- limite est relevée pour que la fixture ne soit pas tronquée par les anciens,
+-- que la fonction sert en premier.
 select is(
-  (select count(*) from public.selfies_to_purge()),
+  (select count(*) from public.selfies_to_purge(10000)
+    where photo_path = 'dddddddd-0000-4000-8000-000000000201/vieux-selfie.jpg'),
   1::bigint,
   'Un selfie au-delà de la rétention est proposé à la purge'
 );

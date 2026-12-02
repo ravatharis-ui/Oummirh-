@@ -53,3 +53,29 @@ insert into public.audit_log (actor_id, action, entity)
 insert into public.domain_events (type) values ('pointage.clock_recorded');
 insert into public.notifications (recipient_user_id, type, title, body)
   values ('eeeeeeee-0000-4000-8000-00000000000a', 'demo.hello', 'Bonjour', 'corps');
+
+-- -----------------------------------------------------------------------------
+-- De quoi noyer une fixture.
+--
+-- Deux assertions ont échoué sur le projet réel en décembre alors que rien
+-- n'était cassé : la file d'événements et les vieux selfies s'étaient accumulés
+-- depuis septembre, et les tests comptaient les lignes de tout le monde.
+-- `claim_domain_events` sert les plus anciens d'abord, et `selfies_to_purge`
+-- aussi — une fixture créée à l'instant passe donc derrière.
+--
+-- Le banc d'essai doit reproduire cet état, sinon il valide des tests qui ne
+-- passent que sur une base jeune. C'est la même leçon que `storage.protect_delete`
+-- et que les droits par défaut sur les tables : un banc d'essai plus clément que
+-- la réalité ne prouve rien.
+-- -----------------------------------------------------------------------------
+insert into public.domain_events (type, payload)
+select 'pointage.clock_recorded', '{}'::jsonb
+  from generate_series(1, 120);
+
+-- Des selfies bien au-delà de la rétention, comme après deux mois sans purge.
+insert into public.time_clocks (employee_id, boutique_id, event_type, local_date, photo_path)
+select e.id, e.boutique_id, 'clock_in', public.reunion_today() - 150,
+       e.id::text || '/vieux-' || g || '.jpg'
+  from public.employees e
+  cross join generate_series(1, 2) g
+ where e.display_name in ('Laurine', 'Lena');

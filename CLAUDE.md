@@ -744,3 +744,15 @@ template` savait appliquer une semaine type que rien ne savait créer. La fermet
   - **Le tirage au hasard garde le bouton principal.** Le champ « attribuer un code précis » est
     volontairement secondaire : un code tiré au hasard reste le meilleur choix, et l'écran le dit
     par sa hiérarchie plutôt que par un avertissement.
+  - **Deux tests ont échoué deux mois plus tard sans que rien ne soit cassé.** La file
+    d'événements et les vieux selfies s'étaient accumulés depuis septembre ;
+    `claim_domain_events` et `selfies_to_purge` servent les plus anciens d'abord, et une fixture
+    créée à l'instant passait donc derrière une cinquantaine de lignes réelles. Troisième
+    occurrence de la règle de la Phase 2 : **un test qui compte les lignes de tout le monde ne
+    prouve rien.** `0004` écarte la file existante le temps de sa transaction (le `rollback` la
+    rend intacte) ; `0006` ne compte que le selfie de sa propre fixture.
+  - **Le banc d'essai hors ligne crée désormais 120 événements en attente et des selfies de
+    150 jours.** Sans cela il validait des tests qui ne passent que sur une base jeune — et il
+    reproduit l'échec exact du projet (« attendu 1, obtenu 0 ») quand on retire les corrections.
+    Même leçon que `storage.protect_delete` et que les droits par défaut sur les tables : un banc
+    d'essai plus clément que la réalité ne prouve rien.

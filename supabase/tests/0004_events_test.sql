@@ -80,6 +80,20 @@ select throws_ok(
 reset role;
 
 -- --------------------------------------------------------------- réservation --
+-- La file du projet réel contient des événements plus anciens que celui de la
+-- fixture, et `claim_domain_events` sert les plus vieux d'abord : passé une
+-- cinquantaine d'événements en attente, la fixture n'était jamais servie et
+-- l'assertion échouait — sans que rien ne soit cassé. C'est la règle que ce
+-- projet s'est donnée après deux incidents : **un test qui compte les lignes de
+-- tout le monde ne prouve rien.**
+--
+-- On écarte donc la file existante le temps de la transaction. Le `rollback`
+-- final la rend intacte : rien n'est traité, rien n'est perdu.
+update public.domain_events
+   set processed_at = now()
+ where processed_at is null
+   and id is distinct from current_setting('test.evt1')::uuid;
+
 select is(
   (select count(*) from public.claim_domain_events(50)
     where id = current_setting('test.evt1')::uuid),
