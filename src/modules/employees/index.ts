@@ -19,11 +19,18 @@ export {
 export type { ActionResult, EmployeeSummary } from "./types";
 
 export { getEmployee, getReferenceData, listEmployees } from "./server/queries";
-export { createEmployee, resetPin, setEmployeeActive, updateEmployee } from "./server/actions";
+export {
+  createEmployee,
+  resetPin,
+  setChosenPin,
+  setEmployeeActive,
+  updateEmployee,
+} from "./server/actions";
 
 export { EmployeeList } from "./ui/admin/employee-list";
 export { EmployeeForm } from "./ui/admin/employee-form";
 export { PinResetButton } from "./ui/admin/pin-reset-button";
+export { PinChooseForm } from "./ui/admin/pin-choose-form";
 export { ArchiveToggle } from "./ui/admin/archive-toggle";
 
 export { generatePin, isAcceptablePin, hasPinShape, TRIVIAL_PINS } from "./domain/pin";

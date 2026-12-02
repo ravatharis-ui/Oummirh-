@@ -5,7 +5,7 @@
 -- chaque affirmation est bornée à ce point de vente ou à ses comptes.
 
 begin;
-select plan(40);
+select plan(47);
 
 -- ---------------------------------------------------------------- fixtures --
 insert into public.boutiques (id, code, name, kind, sort_order) values
@@ -66,6 +66,39 @@ select ok(not public.is_acceptable_pin('0000'), 'Le code 0000 est refusé');
 select ok(not public.is_acceptable_pin('4321'), 'La suite descendante 4321 est refusée');
 select ok(not public.is_acceptable_pin('739'), 'Un code à trois chiffres est refusé');
 select ok(not public.is_acceptable_pin('73a2'), 'Un code non numérique est refusé');
+
+-- ------------------------------- le réglage « Codes PIN simples » -----------
+-- La cliente d'un déploiement veut des codes fixes qu'elle attribue elle-même,
+-- suites triviales comprises. Le garde-fou n'a pas été retiré : il est devenu un
+-- réglage, par défaut fermé. Ce bloc éprouve les deux positions, et surtout que
+-- `is_acceptable_pin` ne bouge pas — c'est elle que la liste du navigateur
+-- recopie, et les deux doivent rester d'accord.
+
+select ok(not public.is_allowed_pin('2222'),
+  'Réglage fermé : une suite triviale est refusée, comme avant');
+select ok(public.is_allowed_pin('7392'),
+  'Réglage fermé : un code ordinaire passe');
+
+update public.settings set value = 'true'::jsonb where key = 'allow_simple_pins';
+
+select ok(public.is_allowed_pin('2222'),
+  'Réglage ouvert : la suite triviale est acceptée');
+select ok(public.is_allowed_pin('7392'),
+  'Réglage ouvert : un code ordinaire passe toujours');
+
+-- Ce que le réglage n'ouvre PAS. Quatre chiffres reste la seule forme possible :
+-- le code est tapé sur un pavé numérique, et trois chiffres diviseraient par dix
+-- le nombre d'essais nécessaires.
+select ok(not public.is_allowed_pin('739'),
+  'Réglage ouvert : un code à trois chiffres reste refusé');
+select ok(not public.is_allowed_pin('73a2'),
+  'Réglage ouvert : un code non numérique reste refusé');
+
+-- Et le prédicat strict, lui, n'a pas changé d'avis.
+select ok(not public.is_acceptable_pin('2222'),
+  'is_acceptable_pin reste stricte quel que soit le réglage');
+
+update public.settings set value = 'false'::jsonb where key = 'allow_simple_pins';
 
 -- --------------------------------------------------- écran d'avant-connexion --
 set local role anon;

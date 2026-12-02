@@ -717,3 +717,30 @@ template` savait appliquer une semaine type que rien ne savait créer. La fermet
     Storage, sinon les fichiers restent sans que rien ne les référence — donc sans que rien ne
     puisse plus les supprimer. C'est la même contrainte que celle qui avait imposé la purge en deux
     temps en Phase 5.
+
+- **Codes PIN choisis par la direction** (demande d'une cliente : des codes fixes qu'elle
+  attribue elle-même, suites triviales comprises) :
+  - **Le garde-fou n'a pas été retiré, il est devenu un réglage.** `is_acceptable_pin` reste
+    stricte et inchangée — c'est elle que `TRIVIAL_PINS` recopie, et `pin-parity.test.ts` les tient
+    d'accord. `is_allowed_pin` est le prédicat appliqué : quatre chiffres **toujours**, plus la
+    liste des suites triviales tant que `allow_simple_pins` est à `false`. Deux fonctions plutôt
+    qu'une pour que l'exception porte un nom et se lise dans l'appel. Retirer la règle du produit
+    pour un client l'aurait retirée pour tous, et pour toujours.
+  - **`is_allowed_pin` est `stable` et non `immutable`** : elle lit un réglage. C'est la raison
+    d'être de la séparation — `is_acceptable_pin` reste pure, donc citable là où l'immuabilité est
+    exigée.
+  - **Activer le réglage est une décision tracée.** Il passe par `admin_set_setting`, qui écrit
+    l'avant et l'après dans `audit_log` : dans six mois on saura qui l'a décidé et quand.
+  - **Ce que le réglage n'ouvre pas** : quatre chiffres reste la seule forme possible. Trois
+    chiffres diviseraient par dix le nombre d'essais nécessaires, et le verrouillage à cinq échecs
+    ne compense pas cela.
+  - **Le code choisi n'est jamais réaffiché**, ni renvoyé au navigateur, ni journalisé : celui qui
+    vient de le taper le connaît, et le laisser à l'écran sur un poste d'arrière-boutique ne
+    protège personne. `audit_log` ne retient que le prénom et l'instant, comme pour un tirage au
+    hasard.
+  - **La liste des suites triviales n'est pas revérifiée dans l'action serveur.** Seule la base
+    connaît le réglage, et un refus doit venir du même endroit que la règle — une seconde liste
+    dans le navigateur finirait par diverger de celle qui fait foi.
+  - **Le tirage au hasard garde le bouton principal.** Le champ « attribuer un code précis » est
+    volontairement secondaire : un code tiré au hasard reste le meilleur choix, et l'écran le dit
+    par sa hiérarchie plutôt que par un avertissement.

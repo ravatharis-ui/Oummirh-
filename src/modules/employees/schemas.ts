@@ -126,6 +126,19 @@ export type EmployeeFormValues = z.input<typeof employeeFormSchema>;
 
 export const employeeIdSchema = z.string().uuid("Collaboratrice inconnue.");
 
+/**
+ * Un code choisi par la direction.
+ *
+ * Quatre chiffres, et rien d'autre : la liste des suites triviales n'est PAS
+ * vérifiée ici. C'est la base qui tranche, parce qu'elle seule connaît le
+ * réglage « Codes PIN simples » — et parce qu'un refus doit venir du même
+ * endroit que la règle, pas d'une copie dans le navigateur qui pourrait diverger.
+ */
+export const chosenPinSchema = z
+  .string()
+  .trim()
+  .regex(/^[0-9]{4}$/, "Le code doit comporter exactement 4 chiffres.");
+
 export const employeeFiltersSchema = z.object({
   boutiqueId: z.string().uuid().optional(),
   contractTypeId: z.string().uuid().optional(),

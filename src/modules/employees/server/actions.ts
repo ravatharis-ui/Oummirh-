@@ -8,7 +8,12 @@ import { createAdminSupabaseClient } from "@/core/db/admin";
 import { createServerSupabaseClient } from "@/core/db/server";
 
 import { generatePin } from "../domain/pin";
-import { employeeIdSchema, employeeInputSchema, type EmployeeInput } from "../schemas";
+import {
+  chosenPinSchema,
+  employeeIdSchema,
+  employeeInputSchema,
+  type EmployeeInput,
+} from "../schemas";
 import type { ActionResult } from "../types";
 
 /**
@@ -184,4 +189,49 @@ export async function resetPin(id: string): Promise<ActionResult<{ pin: string }
 
   revalidatePath(`${LIST_PATH}/${parsedId.data}`);
   return { ok: true, data: { pin } };
+}
+
+/**
+ * Pose un code choisi par la direction.
+ *
+ * Le code ne passe par aucun journal : ni `console`, ni `audit_log`, qui ne
+ * retient que le prénom et l'instant. Il n'est pas non plus renvoyé au
+ * navigateur — celui qui l'a tapé le connaît déjà, et le réafficher ne ferait
+ * que multiplier les endroits où il traîne.
+ *
+ * La liste des suites triviales n'est pas vérifiée ici : `reset_employee_pin`
+ * s'en charge selon le réglage « Codes PIN simples », et son refus remonte tel
+ * quel. Une seconde liste dans le navigateur pourrait diverger de celle qui
+ * fait foi.
+ */
+export async function setChosenPin(id: string, pin: string): Promise<ActionResult> {
+  await requireAdmin();
+
+  const parsedId = employeeIdSchema.safeParse(id);
+  if (!parsedId.success) return { ok: false, error: "Collaboratrice inconnue." };
+
+  const parsedPin = chosenPinSchema.safeParse(pin);
+  if (!parsedPin.success) {
+    return { ok: false, error: parsedPin.error.issues[0]?.message ?? "Code invalide." };
+  }
+
+  const supabase = await createServerSupabaseClient();
+  const { error } = await supabase.rpc("reset_employee_pin", {
+    p_employee_id: parsedId.data,
+    p_new_pin: parsedPin.data,
+  });
+
+  if (error) {
+    // Le message de la base est écrit en français et dit quoi faire ; le
+    // remplacer par une phrase générique retirerait la seule indication utile.
+    return {
+      ok: false,
+      error: /[éèêàùûîôç]/i.test(error.message)
+        ? error.message
+        : "Impossible d'enregistrer ce code. Réessayez.",
+    };
+  }
+
+  revalidatePath(`${LIST_PATH}/${parsedId.data}`);
+  return { ok: true, data: undefined };
 }

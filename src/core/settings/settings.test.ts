@@ -34,6 +34,7 @@ const validRows: SettingRow[] = [
   { key: "late_tolerance_minutes", value: 15 },
   { key: "selfie_retention_days", value: 30 },
   { key: "selfie_required", value: false },
+  { key: "allow_simple_pins", value: true },
   { key: "missing_clock_out_delay_minutes", value: 90 },
   { key: "clock_check_window", value: { start: "06:30", end: "21:00" } },
   { key: "overtime_recovery_min_step_minutes", value: 15 },
@@ -48,6 +49,7 @@ describe("parseSettingsRows", () => {
     expect(settings.leave_rules.mode).toBe("ouvres");
     expect(settings.late_tolerance_minutes).toBe(15);
     expect(settings.modules_enabled).toEqual({ conges: true, swaps: false });
+    expect(settings.allow_simple_pins).toBe(true);
   });
 
   it("falls back to the default for a missing key and says so", () => {

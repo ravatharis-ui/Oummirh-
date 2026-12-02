@@ -11,6 +11,7 @@ import {
   EmployeeForm,
   getEmployee,
   getReferenceData,
+  PinChooseForm,
   PinResetButton,
   type EmployeeFormValues,
 } from "@/modules/employees";
@@ -83,6 +84,7 @@ export default async function EmployeePage({ params }: PageProps<"/admin/collabo
           </CardHeader>
           <CardContent>
             <PinResetButton employeeId={employee.id} employeeName={employee.displayName} />
+            <PinChooseForm employeeId={employee.id} employeeName={employee.displayName} />
           </CardContent>
         </Card>
 

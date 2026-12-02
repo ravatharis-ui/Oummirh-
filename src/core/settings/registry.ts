@@ -14,7 +14,7 @@ import { DEFAULT_SETTINGS, settingsSchema, type AppSettings, type SettingsKey } 
  * L'ordre du tableau est l'ordre d'affichage.
  */
 
-export type SettingGroupKey = "etablissement" | "conges" | "pointage" | "heures";
+export type SettingGroupKey = "etablissement" | "conges" | "pointage" | "heures" | "securite";
 
 export interface SettingGroup {
   key: SettingGroupKey;
@@ -42,6 +42,11 @@ export const SETTING_GROUPS: readonly SettingGroup[] = [
     key: "heures",
     label: "Heures",
     help: "Le pas des récupérations d'heures.",
+  },
+  {
+    key: "securite",
+    label: "Sécurité",
+    help: "Ce que l'application accepte comme code PIN.",
   },
 ];
 
@@ -148,6 +153,15 @@ export const SETTING_DEFINITIONS: readonly SettingDefinition[] = [
     help: "Demander une photo au moment de pointer l'arrivée.",
     field: { kind: "boolean", trueLabel: "Demandé", falseLabel: "Pas demandé" },
     impact: "Les selfies déjà pris restent soumis à la durée de conservation ci-dessous.",
+  },
+  {
+    key: "allow_simple_pins",
+    group: "securite",
+    label: "Codes PIN simples",
+    help: "Autoriser des codes comme 2222 ou 5555, que l'application refuse par défaut parce qu'ils se devinent et se lisent par-dessus l'épaule.",
+    field: { kind: "boolean", trueLabel: "Autorisés", falseLabel: "Refusés" },
+    impact:
+      "N'affecte que les codes attribués après le changement : les codes déjà en place restent valables.",
   },
   {
     key: "selfie_retention_days",
@@ -283,7 +297,7 @@ function buildRaw(
 
   const raw = fields.value ?? "";
 
-  if (key === "selfie_required") {
+  if (key === "selfie_required" || key === "allow_simple_pins") {
     return { ok: true, value: raw === "true" };
   }
 
