@@ -1,7 +1,6 @@
 import { ChevronLeft, Store } from "lucide-react";
 import type { Metadata, Route } from "next";
 import Link from "next/link";
-import { cookies } from "next/headers";
 
 import { tryCreateServerSupabaseClient } from "@/core/db/server";
 import { Button } from "@/core/ui/button";
@@ -12,8 +11,6 @@ import { PinPad } from "./pin-pad";
 export const metadata: Metadata = { title: "Connexion" };
 // The keypad and the remembered employee are per-request, never cached.
 export const dynamic = "force-dynamic";
-
-const LAST_EMPLOYEE_COOKIE = "oummi_last_employee";
 
 function initials(name: string): string {
   return name.trim().slice(0, 2).toUpperCase();
@@ -50,7 +47,6 @@ export default async function EmployeeLoginPage({ searchParams }: PageProps<"/co
   const asString = (value: string | string[] | undefined) =>
     typeof value === "string" ? value : undefined;
 
-  const forcePicker = asString(params.choisir) === "1";
   const boutiqueId = asString(params.boutique);
   const employeeParam = asString(params.employee);
 
@@ -73,8 +69,7 @@ export default async function EmployeeLoginPage({ searchParams }: PageProps<"/co
     );
   }
 
-  const rememberedId = (await cookies()).get(LAST_EMPLOYEE_COOKIE)?.value ?? undefined;
-  const choice = loginChoice({ employeeParam, boutiqueId, forcePicker, rememberedId });
+  const choice = loginChoice({ employeeParam, boutiqueId });
 
   // --- Step 3: the keypad -----------------------------------------------------
   if (choice.step === "keypad") {
@@ -87,8 +82,8 @@ export default async function EmployeeLoginPage({ searchParams }: PageProps<"/co
           <PinPad employeeId={employee.id} displayName={employee.display_name} />
           {/* Revenir à la liste qu'elle vient de quitter, pas tout en haut. */}
           <Button asChild variant="ghost" className="mx-auto">
-            <Link href={boutiqueId ? `/connexion?boutique=${boutiqueId}` : "/connexion?choisir=1"}>
-              Ce n&apos;est pas moi
+            <Link href={boutiqueId ? `/connexion?boutique=${boutiqueId}` : "/connexion"}>
+              Changer de prénom
             </Link>
           </Button>
         </div>
@@ -109,7 +104,7 @@ export default async function EmployeeLoginPage({ searchParams }: PageProps<"/co
       <div className="flex flex-col gap-6">
         <div>
           <Button asChild variant="ghost" className="-ml-2 px-2">
-            <Link href="/connexion?choisir=1">
+            <Link href="/connexion">
               <ChevronLeft className="size-5" aria-hidden /> Changer de boutique
             </Link>
           </Button>

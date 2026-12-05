@@ -3,39 +3,28 @@ import { describe, expect, it } from "vitest";
 import { loginChoice } from "./choice";
 
 describe("loginChoice", () => {
-  it("part du choix du point de vente quand rien n'est connu", () => {
-    expect(loginChoice({ forcePicker: false })).toEqual({ step: "boutiques" });
+  it("part du choix du point de vente quand rien n'est demandé", () => {
+    expect(loginChoice({})).toEqual({ step: "boutiques" });
   });
 
-  it("propose le profil mémorisé à l'arrivée sur l'écran nu", () => {
-    expect(loginChoice({ forcePicker: false, rememberedId: "chamyma" })).toEqual({
+  it("affiche les prénoms du point de vente cliqué", () => {
+    expect(loginChoice({ boutiqueId: "saint-denis" })).toEqual({
+      step: "employees",
+      boutiqueId: "saint-denis",
+    });
+  });
+
+  it("ouvre le clavier du prénom cliqué", () => {
+    expect(loginChoice({ boutiqueId: "saint-denis", employeeParam: "loubna" })).toEqual({
       step: "keypad",
-      employeeId: "chamyma",
+      employeeId: "loubna",
     });
   });
 
-  it("« ce n'est pas moi » rend la main au choix du point de vente", () => {
-    expect(loginChoice({ forcePicker: true, rememberedId: "chamyma" })).toEqual({
-      step: "boutiques",
-    });
-  });
-
-  // Le défaut signalé en boutique : quel que soit le point de vente cliqué,
-  // c'est toujours le clavier de la dernière connectée qui s'ouvrait.
-  it("un point de vente cliqué l'emporte sur le profil mémorisé", () => {
-    expect(
-      loginChoice({ forcePicker: false, boutiqueId: "saint-denis", rememberedId: "chamyma" }),
-    ).toEqual({ step: "employees", boutiqueId: "saint-denis" });
-  });
-
-  it("un prénom cliqué l'emporte sur tout le reste", () => {
-    expect(
-      loginChoice({
-        forcePicker: false,
-        boutiqueId: "saint-denis",
-        employeeParam: "loubna",
-        rememberedId: "chamyma",
-      }),
-    ).toEqual({ step: "keypad", employeeId: "loubna" });
+  // Les tablettes sont partagées : l'écran ne doit se souvenir de personne.
+  // Sans cette garantie, la suivante tombe sur le prénom de la précédente.
+  it("ne propose jamais quelqu'un qu'on ne lui a pas demandé", () => {
+    expect(loginChoice({})).toEqual({ step: "boutiques" });
+    expect(loginChoice({ boutiqueId: "saint-denis" }).step).not.toBe("keypad");
   });
 });

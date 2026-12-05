@@ -9,9 +9,14 @@ export const runtime = "nodejs";
 // A login must never be served from a cache.
 export const dynamic = "force-dynamic";
 
-/** Remembers who last signed in on this phone, so she lands straight on her keypad. */
+/**
+ * Ce cookie nommait la dernière connectée, pour la ramener droit à son clavier.
+ *
+ * Les tablettes sont partagées entre collaboratrices : il n'est plus posé, et
+ * il est effacé à chaque connexion réussie pour que les appareils déjà en
+ * service ne gardent pas ce nom trente jours de plus.
+ */
 const LAST_EMPLOYEE_COOKIE = "oummi_last_employee";
-const LAST_EMPLOYEE_MAX_AGE = 60 * 60 * 24 * 30;
 
 /** Burst protection per IP, on top of the per-employee lockout enforced in SQL. */
 const IP_ATTEMPT_LIMIT = 20;
@@ -147,12 +152,6 @@ export async function POST(request: Request): Promise<NextResponse> {
   }
 
   const response = NextResponse.json({ ok: true as const });
-  response.cookies.set(LAST_EMPLOYEE_COOKIE, employeeId, {
-    httpOnly: true,
-    sameSite: "lax",
-    secure: process.env.NODE_ENV === "production",
-    maxAge: LAST_EMPLOYEE_MAX_AGE,
-    path: "/",
-  });
+  response.cookies.delete({ name: LAST_EMPLOYEE_COOKIE, path: "/" });
   return response;
 }

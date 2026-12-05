@@ -765,22 +765,29 @@ template` savait appliquer une semaine type que rien ne savait créer. La fermet
     (« La direction ne peut pas imposer un code trivial »), que le projet réel n'aurait révélé
     qu'au tour suivant.
 
-- **Le profil mémorisé ne doit jamais l'emporter sur un choix** (défaut trouvé en boutique :
-  quel que soit le point de vente cliqué, c'était toujours le clavier de la même personne) :
-  - L'écran de connexion consultait le cookie de la dernière connexion **avant** de regarder le
-    point de vente demandé. Sur un téléphone où quelqu'un s'était déjà connecté, les cinq points
-    de vente menaient donc au même clavier, et aucune autre collaboratrice ne pouvait atteindre
-    son prénom. Le raccourci n'était pas de trop — c'est son rang qui était faux.
-  - **Cliquer un point de vente est une décision plus récente qu'un souvenir.** C'est la même
-    règle que « une saisie manuelle de la direction écrase le congé » (Phase 4) et que « on ne
-    restaure un cliché que si la journée appartient encore à la demande » (Phase 8) : entre deux
-    intentions, c'est la plus récente qui gagne.
+- **Connexion : plus de profil mémorisé, parce que les tablettes sont partagées** (défaut
+  signalé en boutique : quel que soit le point de vente cliqué, c'était toujours le clavier de
+  la même personne) :
+  - L'écran consultait le cookie de la dernière connexion **avant** de regarder le point de vente
+    demandé. Sur une tablette où quelqu'un s'était connecté une fois, les cinq points de vente
+    menaient donc au même clavier, et aucune autre collaboratrice ne pouvait atteindre son
+    prénom. Première correction : **cliquer un point de vente est une décision plus récente
+    qu'un souvenir** — la même règle que « une saisie manuelle de la direction écrase le congé »
+    (Phase 4) et que « on ne restaure un cliché que si la journée appartient encore à la demande »
+    (Phase 8).
+  - Puis le propriétaire a répondu à la question posée : **les tablettes sont partagées.** Le
+    raccourci est donc retiré en entier, et le cookie n'est plus posé — il est même effacé à
+    chaque connexion réussie, pour que les appareils déjà en service ne gardent pas trente jours
+    de plus le nom de la dernière connectée. Sur un appareil de comptoir, se souvenir de
+    quelqu'un est à la fois un piège d'usage et une fuite.
+  - **Ce n'est pas devenu un réglage**, contrairement à l'habitude du projet. Le partage est une
+    propriété de l'appareil, pas de l'entreprise : un réglage global serait faux dès qu'un
+    téléphone personnel s'ajoute au parc. Mieux vaut trois taps pour tout le monde qu'un réglage
+    qui a tort la moitié du temps.
   - La décision est sortie du composant dans `loginChoice()`, une fonction pure, parce qu'un
-    `??` enfoui entre deux `await` dans une page de 170 lignes n'est relu par personne. Cinq
-    tests Vitest la tiennent, et celui qui compte a été **vérifié en rétablissant le défaut** :
-    sans la ligne du point de vente, il échoue. Une assertion ajoutée après coup qui ne tombe pas
-    sans le correctif ne prouve rien.
-  - « Ce n'est pas moi » revient désormais à la liste qu'elle vient de quitter, pas tout en haut.
+    `??` enfoui entre deux `await` dans une page de 170 lignes n'est relu par personne. Le test
+    qui compte a été **vérifié en rétablissant le défaut** : sans la ligne du point de vente, il
+    échoue. Une assertion ajoutée après coup qui ne tombe pas sans le correctif ne prouve rien.
 
 - **« Lancer maintenant » sur chaque tâche** (les tâches planifiées ne s'exécutaient plus sur le
   projet réel, et le diagnostic depuis le tableau de bord de l'hébergeur tournait en rond) :
