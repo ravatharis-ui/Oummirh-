@@ -6,6 +6,7 @@ import { cookies } from "next/headers";
 import { tryCreateServerSupabaseClient } from "@/core/db/server";
 import { Button } from "@/core/ui/button";
 
+import { loginChoice } from "./choice";
 import { PinPad } from "./pin-pad";
 
 export const metadata: Metadata = { title: "Connexion" };
@@ -72,22 +73,23 @@ export default async function EmployeeLoginPage({ searchParams }: PageProps<"/co
     );
   }
 
-  const rememberedId = forcePicker
-    ? undefined
-    : ((await cookies()).get(LAST_EMPLOYEE_COOKIE)?.value ?? undefined);
-  const targetEmployeeId = employeeParam ?? rememberedId;
+  const rememberedId = (await cookies()).get(LAST_EMPLOYEE_COOKIE)?.value ?? undefined;
+  const choice = loginChoice({ employeeParam, boutiqueId, forcePicker, rememberedId });
 
   // --- Step 3: the keypad -----------------------------------------------------
-  if (targetEmployeeId) {
-    const { data } = await supabase.rpc("login_employee", { p_employee_id: targetEmployeeId });
+  if (choice.step === "keypad") {
+    const { data } = await supabase.rpc("login_employee", { p_employee_id: choice.employeeId });
     const employee = Array.isArray(data) ? data[0] : null;
 
     if (employee) {
       return (
         <div className="flex flex-col gap-8 py-4">
           <PinPad employeeId={employee.id} displayName={employee.display_name} />
+          {/* Revenir à la liste qu'elle vient de quitter, pas tout en haut. */}
           <Button asChild variant="ghost" className="mx-auto">
-            <Link href="/connexion?choisir=1">Ce n&apos;est pas moi</Link>
+            <Link href={boutiqueId ? `/connexion?boutique=${boutiqueId}` : "/connexion?choisir=1"}>
+              Ce n&apos;est pas moi
+            </Link>
           </Button>
         </div>
       );

@@ -765,6 +765,23 @@ template` savait appliquer une semaine type que rien ne savait créer. La fermet
     (« La direction ne peut pas imposer un code trivial »), que le projet réel n'aurait révélé
     qu'au tour suivant.
 
+- **Le profil mémorisé ne doit jamais l'emporter sur un choix** (défaut trouvé en boutique :
+  quel que soit le point de vente cliqué, c'était toujours le clavier de la même personne) :
+  - L'écran de connexion consultait le cookie de la dernière connexion **avant** de regarder le
+    point de vente demandé. Sur un téléphone où quelqu'un s'était déjà connecté, les cinq points
+    de vente menaient donc au même clavier, et aucune autre collaboratrice ne pouvait atteindre
+    son prénom. Le raccourci n'était pas de trop — c'est son rang qui était faux.
+  - **Cliquer un point de vente est une décision plus récente qu'un souvenir.** C'est la même
+    règle que « une saisie manuelle de la direction écrase le congé » (Phase 4) et que « on ne
+    restaure un cliché que si la journée appartient encore à la demande » (Phase 8) : entre deux
+    intentions, c'est la plus récente qui gagne.
+  - La décision est sortie du composant dans `loginChoice()`, une fonction pure, parce qu'un
+    `??` enfoui entre deux `await` dans une page de 170 lignes n'est relu par personne. Cinq
+    tests Vitest la tiennent, et celui qui compte a été **vérifié en rétablissant le défaut** :
+    sans la ligne du point de vente, il échoue. Une assertion ajoutée après coup qui ne tombe pas
+    sans le correctif ne prouve rien.
+  - « Ce n'est pas moi » revient désormais à la liste qu'elle vient de quitter, pas tout en haut.
+
 - **« Lancer maintenant » sur chaque tâche** (les tâches planifiées ne s'exécutaient plus sur le
   projet réel, et le diagnostic depuis le tableau de bord de l'hébergeur tournait en rond) :
   - **Le bouton exécute exactement le code de la tâche de nuit.** Le travail est sorti du corps des
